@@ -2,12 +2,15 @@
 
 Este documento descreve a arquitetura interna do projeto para facilitar edições, refatorações ou novas funcionalidades por outra IA ou desenvolvedor.
 
-## 1. Dependências Externas (CDN, sem bundler)
-- **Tailwind CSS** `3.4.17` (`https://cdn.tailwindcss.com/3.4.17`)
-- **Three.js** `r128` (`https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`)
-- **Chart.js** `4.4.1` (`https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js`)
-- **Lucide Icons** `0.460.0` (`https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js`)
+## 1. Dependências (guardadas em `vendor/`, sem sites externos)
+Desde a publicação no queres.games, as bibliotecas ficam dentro do projeto (o site é para crianças e não chama CDNs: CDN externa entrega o IP de quem joga).
+- **Tailwind CSS** `3.4.17`: compilado em `vendor/tailwind.css` (só as classes usadas). **Se usar uma classe nova**, gere de novo:
+  `npx tailwindcss@3.4.17 -i tools/tailwind-entrada.css -o vendor/tailwind.css --content "index.html,src/**/*.{html,js}" --minify`
+- **Three.js** `r128` (`vendor/three.min.js`, do pacote npm `three@0.128.0`)
+- **Chart.js** `4.4.1` (`vendor/chart.umd.min.js`)
+- **Lucide Icons** `0.460.0` (`vendor/lucide.min.js`)
 - **Web Audio API** nativa (sem arquivos `.mp3`/`.wav` externos)
+- Licenças em `vendor/LICENSE-*`.
 
 ## 2. Módulos em `src/app.js`
 1. **State & Constants**: estado reativo central (`pool`, `modifier`, `mode`, `theme`, `cameraIdx`, `soundEnabled`, `dc`, `history`, `empiricalCounts`, acumuladores de Z-Score da sessão).

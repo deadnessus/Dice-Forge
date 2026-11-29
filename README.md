@@ -8,6 +8,8 @@ Aplicativo web estático (zero build) que combina uma arena 3D interativa de dad
 forja-de-dados-3d/
 ├── index.html              # Versão completa em arquivo único (pronta para abrir ou hospedar)
 ├── README.md               # Guia rápido de uso e deploy
+├── vendor/                 # Three.js, Chart.js, Lucide e Tailwind compilado (sem CDN)
+├── tools/                  # entrada do Tailwind (para regenerar vendor/tailwind.css)
 ├── docs/
 │   └── ARCHITECTURE.md     # Documentação técnica para continuidade em outra IA
 └── src/
@@ -20,3 +22,8 @@ forja-de-dados-3d/
 
 - **Localmente:** abra `index.html` diretamente no navegador (ou sirva a pasta com `python3 -m http.server 8080`).
 - **Hospedagem estática (Cloudflare Pages, GitHub Pages, Vercel, Netlify):** publique a raiz da pasta (`index.html`), sem etapa de build.
+
+## Publicado no queres.games
+
+O jogo está em https://queres.games/jogar/forja-de-dados-3d/. Para atualizar lá, copie `index.html` e `vendor/` para `public/jogar/forja-de-dados-3d/` do repositório `deadnessus/queres-games` (skill `publicar-no-queres-games`).
+Se mudar classes do Tailwind, gere de novo o `vendor/tailwind.css` (ver `docs/ARCHITECTURE.md`).
