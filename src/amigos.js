@@ -269,6 +269,7 @@
     }
     travar(true);
     desenharSerie();
+    desenharBotaoAtributos();
     $('arena-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
@@ -311,6 +312,7 @@
     }
     travar(true);
     desenharSerie();
+    desenharBotaoAtributos();
     atualizarRegistro();
   }
 
