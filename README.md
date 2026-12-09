@@ -6,16 +6,17 @@ Aplicativo web estático (zero build) que combina uma arena 3D interativa de dad
 
 ```text
 forja-de-dados-3d/
-├── index.html              # Versão completa em arquivo único (pronta para abrir ou hospedar)
+├── index.html              # Versão completa em arquivo único, GERADA por tools/montar-index.mjs (não edite à mão)
 ├── README.md               # Guia rápido de uso e deploy
 ├── vendor/                 # Three.js, Chart.js, Lucide e Tailwind compilado (sem CDN)
-├── tools/                  # entrada do Tailwind (para regenerar vendor/tailwind.css)
+├── tools/                  # montar-index.mjs (gera o index.html) e a entrada do Tailwind
 ├── docs/
 │   └── ARCHITECTURE.md     # Documentação técnica para continuidade em outra IA
 └── src/
     ├── index-modular.html  # HTML limpo referenciando styles.css e app.js
     ├── styles.css          # Estilos customizados e animações
-    └── app.js              # Física 3D, geometria poliedral, áudio e motor estatístico
+    ├── app.js              # Física 3D, geometria poliedral, áudio e motor estatístico
+    └── amigos.js           # Mesa dos Amigos (senha do grupo, contas, Rolar Atributos D&D, registro)
 ```
 
 ## Como Executar

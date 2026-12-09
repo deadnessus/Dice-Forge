@@ -53,6 +53,78 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- Left/Center Column: 3D Arena + Dice Forge Controls -->
     <section class="lg:col-span-7 flex flex-col gap-4">
+      <!-- Mesa dos Amigos (só aparece com a senha do grupo; ver amigos.js) -->
+      <div id="fj-mesa" class="hidden glass-panel rounded-2xl p-4 flex flex-col gap-3 border-violet-400/30">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-violet-200 flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Mesa dos Amigos</span>
+          </h2>
+          <div id="fj-quem" class="hidden flex items-center gap-2 text-xs min-w-0">
+            <span class="text-slate-400 hidden sm:inline">Jogando como</span>
+            <span id="fj-nome" class="font-semibold text-amber-200 truncate"></span>
+            <button id="fj-sair" type="button" class="text-slate-400 hover:text-rose-300 underline underline-offset-2">sair</button>
+          </div>
+        </div>
+
+        <!-- Sem conta: criar ou entrar -->
+        <div id="fj-login" class="hidden flex flex-col gap-2">
+          <div class="grid grid-cols-2 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+            <button id="fj-aba-criar" type="button" class="fj-aba py-1.5 rounded-lg">Sou novo aqui</button>
+            <button id="fj-aba-entrar" type="button" class="fj-aba py-1.5 rounded-lg">Já tenho código</button>
+          </div>
+          <form id="fj-form-criar" class="flex flex-col sm:flex-row gap-2" autocomplete="off">
+            <input id="fj-criar-nome" type="text" maxlength="24" placeholder="Seu nome" class="flex-1 min-w-0 bg-slate-950/80 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            <button id="fj-criar" type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-violet-500 hover:bg-violet-400 text-white transition">Criar conta</button>
+          </form>
+          <form id="fj-form-entrar" class="hidden flex flex-col sm:flex-row gap-2" autocomplete="off">
+            <input id="fj-entrar-nome" type="text" maxlength="24" placeholder="Seu nome" class="flex-1 min-w-0 bg-slate-950/80 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            <input id="fj-entrar-codigo" type="text" maxlength="3" placeholder="Código" autocapitalize="characters" class="w-full sm:w-24 bg-slate-950/80 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono uppercase tracking-widest text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            <button id="fj-entrar" type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-violet-500 hover:bg-violet-400 text-white transition">Entrar</button>
+          </form>
+          <p class="text-[11px] text-slate-400">Com a conta, cada rolagem sua vai para o registro do grupo, com o seu nome.</p>
+        </div>
+
+        <!-- Conta recém-criada: mostra o código -->
+        <div id="fj-codigo-box" class="hidden rounded-xl border border-amber-400/50 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex-1">
+            <p class="text-xs text-amber-100">Conta criada! Seu código é</p>
+            <p id="fj-codigo" class="font-mono text-3xl font-bold tracking-[0.3em] text-amber-300"></p>
+            <p class="text-[11px] text-slate-300">Anote. Para entrar em outro aparelho, use seu nome e esse código.</p>
+          </div>
+          <button id="fj-codigo-ok" type="button" class="px-4 py-2 rounded-lg text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition">Anotei</button>
+        </div>
+
+        <!-- Logado: Rolar Atributos D&D em destaque -->
+        <div id="fj-logado" class="hidden flex flex-col gap-3">
+          <button id="fj-atributos" type="button"
+            class="w-full px-5 py-4 rounded-2xl font-bold text-base sm:text-lg text-slate-950 bg-gradient-to-r from-violet-300 via-amber-300 to-amber-400 hover:from-violet-200 hover:to-amber-300 active:scale-[0.99] transition gold-glow flex flex-col items-center justify-center gap-0.5">
+            <span class="flex items-center gap-2"><i data-lucide="swords" class="w-5 h-5"></i><span id="fj-atributos-rotulo">ROLAR ATRIBUTOS D&amp;D</span></span>
+            <span id="fj-atributos-sub" class="text-[11px] font-semibold text-slate-800">4d6, ficam os 3 maiores · 7 rolagens, ficam as 6 maiores</span>
+          </button>
+
+          <!-- Série de atributos em andamento -->
+          <div id="fj-serie" class="hidden flex flex-col gap-3 rounded-xl border border-violet-400/30 bg-slate-950/60 p-3">
+            <div id="fj-regras" class="grid grid-cols-1 sm:grid-cols-2 gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+              <button type="button" data-regra="7m6" class="fj-regra py-1.5 px-2 rounded-lg">7 rolagens, ficam as 6 maiores</button>
+              <button type="button" data-regra="6" class="fj-regra py-1.5 px-2 rounded-lg">6 rolagens, ficam todas</button>
+            </div>
+            <p id="fj-serie-status" class="text-sm text-slate-200"></p>
+            <div id="fj-slots" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <div id="fj-resultado" class="hidden flex flex-col gap-1.5">
+              <p class="text-[11px] uppercase tracking-wider text-amber-300/90 font-bold">Seus atributos</p>
+              <div id="fj-atributos-finais" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="fj-recomecar" type="button" class="text-xs text-slate-400 hover:text-rose-300 underline underline-offset-2">Recomeçar do zero</button>
+              <button id="fj-pausar" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Pausar e liberar a bancada</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Os dados da Mesa dos Amigos são sorteados no servidor, e tudo vai para o registro do grupo.</p>
+        </div>
+
+        <p id="fj-msg" class="hidden text-xs text-rose-300"></p>
+      </div>
       <!-- 3D Arena Card -->
       <div class="glass-panel rounded-2xl overflow-hidden relative">
         <!-- Top Overlay HUD -->
@@ -155,6 +227,27 @@
 
     <!-- Right Column: Quantitative Probability Lab & History -->
     <aside class="lg:col-span-5 flex flex-col gap-4">
+      <!-- Registro do Grupo (Mesa dos Amigos) -->
+      <div id="fj-registro" class="hidden glass-panel rounded-2xl p-4 flex flex-col gap-3 border-violet-400/30">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-violet-200 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>Registro do Grupo</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <select id="fj-filtro" class="bg-slate-950/80 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 max-w-[9rem]">
+              <option value="">Todos</option>
+            </select>
+            <button id="fj-atualizar" type="button" title="Atualizar" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <div id="fj-lista" class="flex flex-col gap-1.5 max-h-[28rem] overflow-y-auto pr-1">
+          <p class="text-xs text-slate-500 italic py-4 text-center">Carregando…</p>
+        </div>
+      </div>
+
       <!-- Distribution & Quantitative Metrics -->
       <div class="glass-panel rounded-2xl p-4 flex flex-col gap-4">
         <div class="flex items-center justify-between gap-2">
@@ -233,9 +326,25 @@
     </aside>
   </main>
 
+  <!-- Senha do grupo (Mesa dos Amigos) -->
+  <footer class="max-w-7xl w-full mx-auto px-3 sm:px-6 pb-6 pt-1 flex justify-end">
+    <form id="fj-senha-form" class="flex items-center gap-1.5" autocomplete="off">
+      <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-600"></i>
+      <input id="fj-senha" type="password" maxlength="100" placeholder="senha do grupo" class="w-32 bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1 text-[11px] text-slate-300 placeholder-slate-600 focus:outline-none focus:border-violet-400" />
+      <button id="fj-senha-ok" type="submit" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Entrar</button>
+      <span id="fj-senha-msg" class="text-[11px] text-rose-300"></span>
+    </form>
+    <div id="fj-grupo-on" class="hidden flex items-center gap-2 text-[11px] text-violet-200">
+      <i data-lucide="users" class="w-3.5 h-3.5"></i>
+      <span>Mesa dos Amigos ligada</span>
+      <button id="fj-sair-grupo" type="button" class="text-slate-400 hover:text-rose-300 underline underline-offset-2">desligar</button>
+    </div>
+  </footer>
+
   <!-- Toast Container -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900/95 border border-amber-400/40 text-amber-100 text-xs font-medium px-3.5 py-2 rounded-xl shadow-xl"></div>
 
   <script src="./app.js"></script>
+  <script src="./amigos.js"></script>
 </body>
 </html>

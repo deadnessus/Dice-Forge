@@ -63,3 +63,11 @@
       background: rgba(229, 185, 92, 0.28);
       border-radius: 999px;
     }
+
+/* Mesa dos Amigos: bancada travada durante a série de atributos */
+.fj-travado {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  pointer-events: none;
+  user-select: none;
+}

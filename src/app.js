@@ -30,6 +30,8 @@
         soundEnabled: true,
         dc: 10,
         rolling: false,
+        waitingServer: false, // Mesa dos Amigos: esperando o servidor sortear os dados
+        locked: false,        // Mesa dos Amigos: série de atributos trava a bancada (só o botão Rolar funciona)
         history: [],
         empiricalCounts: {},
         empiricalTotal: 0,
@@ -1040,7 +1042,11 @@
       // ============================================================
       // 5. ROLL EXECUTION & RESULT EVALUATION
       // ============================================================
+      // Mesa dos Amigos (amigos.js) pode trocar o sorteio local pelo do servidor:
+      // ForjaDados.rollProvider(pedido) devolve uma Promise com { a: [valores], b?: [valores] } (ou null para não rolar),
+      // ou devolve null/undefined para o jogo sortear aqui mesmo, como sempre.
       function triggerRoll(flick = null) {
+        if (state.waitingServer) return;
         const diceList = getPoolArray();
         if (diceList.length === 0) {
           showToast('Adicione pelo menos 1 dado na bancada.');
@@ -1048,8 +1054,36 @@
         }
         ensureAudio();
 
+        const provider = window.ForjaDados && window.ForjaDados.rollProvider;
+        const pending = provider
+          ? provider({ dice: diceList.slice(), mode: state.mode, modifier: state.modifier, formula: formatFormula() })
+          : null;
+        if (pending && typeof pending.then === 'function') {
+          state.waitingServer = true;
+          setRollBusy(true);
+          pending
+            .then((values) => { if (values) executeRoll(diceList, values, flick); })
+            .catch(() => showToast('Não deu para rolar agora. Tente de novo.'))
+            .finally(() => { state.waitingServer = false; setRollBusy(false); });
+          return;
+        }
+        executeRoll(diceList, null, flick);
+      }
+
+      function setRollBusy(busy) {
+        const btn = document.getElementById('btn-roll');
+        btn.disabled = busy;
+        btn.classList.toggle('opacity-60', busy);
+      }
+
+      function executeRoll(diceList, given, flick) {
         // Generate exact outcomes up front so 3D physics lands strictly on the rolled face
-        const rollSet = () => diceList.map(s => ({ sides: s, val: Math.floor(Math.random() * s) + 1 }));
+        // (given = valores sorteados pelo servidor da Mesa dos Amigos)
+        let setCount = 0;
+        const rollSet = () => {
+          const fixed = given ? (setCount++ === 0 ? given.a : given.b) : null;
+          return diceList.map((s, i) => ({ sides: s, val: fixed ? fixed[i] : Math.floor(Math.random() * s) + 1 }));
+        };
         let chosenSet = [];
         let discardedSet = [];
         let droppedIdx = -1;
@@ -1167,13 +1201,19 @@
             isNat20,
             isNat1,
             passed: total >= state.dc,
-            time: timeStr
+            time: timeStr,
+            label: given && given.label ? given.label : ''
           });
           if (state.history.length > 40) state.history.pop();
 
           renderHistory();
           updateLuckMeter();
           updateChartData();
+
+          const onFinished = window.ForjaDados && window.ForjaDados.onRollFinished;
+          if (onFinished) {
+            try { onFinished({ total, chosenSet, droppedIdx, given }); } catch (e) { /* Mesa dos Amigos: não quebra o jogo */ }
+          }
         };
 
         if (!webglReady) {
@@ -1403,6 +1443,7 @@
 
         container.querySelectorAll('[data-add], [data-inc]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (blockedByLock()) return;
             const s = Number(btn.getAttribute('data-add') || btn.getAttribute('data-inc'));
             if (getTotalDiceCount() >= MAX_DICE) {
               showToast(`Máximo de ${MAX_DICE} dados simultâneos na mesa.`);
@@ -1415,6 +1456,7 @@
 
         container.querySelectorAll('[data-dec]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (blockedByLock()) return;
             const s = Number(btn.getAttribute('data-dec'));
             if (state.pool[s] > 0) {
               state.pool[s]--;
@@ -1494,6 +1536,7 @@
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-mono font-semibold text-amber-200">${item.formula}</span>
                   <span class="text-[10px] text-slate-500">${item.time}</span>
+                  ${item.label ? `<span class="text-[10px] font-semibold text-violet-300">${item.label}</span>` : ''}
                 </div>
                 <p class="text-[11px] font-mono text-slate-400 truncate">${item.breakdown}</p>
               </div>
@@ -1501,6 +1544,13 @@
             </div>
           `;
         }).join('');
+      }
+
+      // Série de atributos da Mesa dos Amigos em andamento: a bancada fica travada.
+      function blockedByLock() {
+        if (!state.locked) return false;
+        showToast('Série de atributos em andamento: só o botão Rolar funciona.');
+        return true;
       }
 
       let toastTimer = null;
@@ -1523,6 +1573,7 @@
         document.getElementById('btn-roll').addEventListener('click', () => triggerRoll());
 
         document.getElementById('btn-clear-pool').addEventListener('click', () => {
+          if (blockedByLock()) return;
           for (const s of DIE_TYPES) state.pool[s] = 0;
           state.modifier = 0;
           state.mode = 'normal';
@@ -1530,16 +1581,19 @@
         });
 
         document.getElementById('btn-mod-minus').addEventListener('click', () => {
+          if (blockedByLock()) return;
           state.modifier = Math.max(-20, state.modifier - 1);
           recalcAndRender(true, false);
         });
         document.getElementById('btn-mod-plus').addEventListener('click', () => {
+          if (blockedByLock()) return;
           state.modifier = Math.min(30, state.modifier + 1);
           recalcAndRender(true, false);
         });
 
         document.querySelectorAll('.mode-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (blockedByLock()) return;
             state.mode = btn.getAttribute('data-mode');
             recalcAndRender(true, false);
           });
@@ -1553,6 +1607,7 @@
         // Presets
         document.querySelectorAll('.preset-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (blockedByLock()) return;
             const p = btn.getAttribute('data-preset');
             for (const s of DIE_TYPES) state.pool[s] = 0;
             state.modifier = 0;
@@ -1603,6 +1658,7 @@
 
         // Monte Carlo +1,000 Simulation
         document.getElementById('btn-sim-1000').addEventListener('click', () => {
+          if (blockedByLock()) return;
           if (getTotalDiceCount() === 0) {
             showToast('Adicione pelo menos 1 dado para simular.');
             return;
@@ -1640,6 +1696,17 @@
           }
         });
       }
+
+      // Ponte para a Mesa dos Amigos (amigos.js). Sem ela, o jogo funciona igualzinho.
+      window.ForjaDados = Object.assign(window.ForjaDados || {}, {
+        state,
+        DIE_TYPES,
+        recalcAndRender,
+        showToast,
+        triggerRoll,
+        rollProvider: null,   // definido pelo amigos.js
+        onRollFinished: null  // definido pelo amigos.js
+      });
 
       window.addEventListener('load', () => {
         if (window.lucide) window.lucide.createIcons();
